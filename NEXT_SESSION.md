@@ -32,19 +32,23 @@ http://localhost:3000
 
 ## Current Local State
 
-GitHub was checked with `git fetch origin` on 2026-05-21. The app has been redesigned into a shared AmeriUX dashboard shell with professional dark navy styling, reusable dashboard components, and full routes for the sidebar sections.
+GitHub was checked on 2026-05-21. The latest dashboard redesign is committed and pushed.
 
-Before the redesign, `origin/main` matched local committed `main` at:
+Current latest commit:
 
 ```bash
-c431744 Update multi-service dashboard
+0462496 Redesign AmeriUX dental AI dashboard
 ```
 
-After the redesign, check `git status --short --branch` to confirm whether the latest UI changes have been committed and pushed.
+Expected clean state:
+
+```bash
+## main...origin/main
+```
 
 ## Files To Review
 
-- `app/page.tsx`: Large updated single-page dashboard prototype with client-side module switching and expanded AmeriUX service data.
+- `app/page.tsx`: Logged-in overview dashboard entry point. This is what users see after entering from AmeriUX.
 - `components/dashboard/dashboard-shell.tsx`: Shared AmeriUX dashboard shell with sidebar, mobile nav, and topbar.
 - `components/dashboard/dashboard-sections.tsx`: Reusable professional dashboard sections.
 - `components/dashboard/dashboard-data.ts`: Demo clinic data and route metadata.
@@ -65,12 +69,12 @@ After the redesign, check `git status --short --branch` to confirm whether the l
 
 1. Run `npm run lint` and `npm run build`.
 2. Open `http://localhost:3000` and verify the dashboard visually.
-3. Continue refining copy, real data, and interactions for each module.
-4. Commit the current local work with a message like:
+3. Continue refining copy, real data models, and interactions for each module.
+4. When new work is ready, commit with a focused message, for example:
 
 ```bash
-git add app components README.md NEXT_SESSION.md
-git commit -m "Redesign AmeriUX dental AI dashboard"
+git add app components README.md PROJECT_CONTEXT.md NEXT_SESSION.md
+git commit -m "Update AmeriUX dashboard"
 ```
 
 5. Push to GitHub:
@@ -81,6 +85,7 @@ git push origin main
 
 ## Important Notes
 
-- Do not overwrite the uncommitted dashboard files without reviewing them first.
-- The current README is still the default Next.js README and should be replaced with project-specific setup notes.
+- The dashboard should stay professional and AmeriUX-branded: dark navy/charcoal, bold white text, blue/purple accents, modern cards, spacing, and soft shadows.
+- Do not replace the shared shell with disconnected standalone pages.
+- Keep `/` as the main logged-in dashboard experience.
 - This is still a prototype using demo data. No real patient data should be added.

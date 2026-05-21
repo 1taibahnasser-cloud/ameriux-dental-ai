@@ -2,7 +2,7 @@
 
 Next.js prototype for an AmeriUX-branded dental clinic AI dashboard.
 
-The dashboard is designed as a command center for dental offices to review AI receptionist activity, appointment requests, patient leads, service modules, marketing tasks, inbox messages, and growth opportunities.
+The dashboard is designed as the logged-in command center for dental offices to review AI receptionist activity, appointment requests, patient leads, AmeriUX service modules, marketing tasks, inbox messages, and growth opportunities.
 
 ## Local Setup
 
@@ -19,7 +19,7 @@ http://localhost:3000
 
 ## Main Paths
 
-- `/`: Current expanded dashboard prototype.
+- `/`: Main logged-in AmeriUX dashboard experience.
 - `/dashboard`: Command center dashboard route.
 - `/dashboard/ai`: AI receptionist route.
 - `/dashboard/services`: AmeriUX service modules.

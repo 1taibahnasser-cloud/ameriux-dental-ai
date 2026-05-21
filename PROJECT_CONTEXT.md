@@ -4,7 +4,7 @@ Last updated: 2026-05-21
 
 ## Project
 
-AmeriUX Dental AI is a Next.js dashboard prototype for dental clinics. The product idea is an AmeriUX-branded AI command center where a clinic can manage appointment requests, new patient leads, AI receptionist activity, service modules, marketing tasks, website improvement suggestions, and inbox messages.
+AmeriUX Dental AI is a Next.js dashboard prototype for dental clinics. The product idea is an AmeriUX-branded AI command center where a clinic can manage appointment requests, new patient leads, AI receptionist activity, service modules, marketing tasks, website improvement suggestions, inbox messages, and growth strategy.
 
 ## Local Location
 
@@ -30,7 +30,7 @@ Branch:
 main
 ```
 
-As of this note, `main` and `origin/main` both point to commit `c431744` (`Update multi-service dashboard`), but the laptop has newer uncommitted work that should be committed and pushed.
+As of this note, `main` and `origin/main` both point to commit `0462496` (`Redesign AmeriUX dental AI dashboard`).
 
 ## Stack
 
@@ -56,16 +56,40 @@ http://localhost:3000
 
 ## Current Product Direction
 
-The app should feel like a professional SaaS dashboard for dental offices, not a marketing landing page. The clinic should land in a command center after entering from AmeriUX. The dashboard should show clear operational modules:
+The app should feel like a professional SaaS dashboard for dental offices, not a marketing landing page and not plain HTML. The clinic should land directly in a command center after entering from AmeriUX. The dashboard should match the AmeriUX website vibe:
 
-- Command Center
+- Dark navy / charcoal background
+- White bold text
+- Blue and purple accent colors
+- Modern cards
+- Soft shadows
+- Large spacing
+- Professional agency-built dashboard feel
+
+The dashboard currently uses a shared shell with a sidebar, mobile nav, topbar, and reusable section components.
+
+Active modules:
+
+- Overview / Command Center
 - AI Receptionist
 - Services
 - Appointments
-- Inbox
-- New clients and leads
-- Website and marketing improvement tasks
-- Social media and review management ideas
+- Inbox / Leads
+- Web Design
+- Digital Marketing
+- Brand Campaigns
+- AI Integrations
+- UX Strategy
+- Social Media
 
 The prototype currently uses demo clinic data, especially `Bright Smile Dental`.
 
+## Current Architecture
+
+- `app/page.tsx` renders the logged-in overview dashboard directly.
+- `app/dashboard/layout.tsx` wraps dashboard routes in the shared shell.
+- `components/dashboard/dashboard-shell.tsx` owns the sidebar, topbar, mobile nav, and AmeriUX dark visual frame.
+- `components/dashboard/dashboard-sections.tsx` owns reusable page sections and module views.
+- `components/dashboard/dashboard-data.ts` owns demo data, route metadata, services, metrics, leads, and module copy.
+
+All current dashboard pages are static prototype pages using demo data. No real patient data should be added.
