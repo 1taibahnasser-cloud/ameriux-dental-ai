@@ -30,7 +30,13 @@ Branch:
 main
 ```
 
-As of this note, `main` and `origin/main` both point to commit `0462496` (`Redesign AmeriUX dental AI dashboard`).
+As of this note, `main` and `origin/main` both point to commit `7d86150` (`Update dashboard handoff docs`).
+
+Recent important commits:
+
+- `7d86150` - Updated Markdown handoff/context docs.
+- `0462496` - Redesigned the AmeriUX dental AI dashboard with the professional shared shell, full sidebar routing, and dark AmeriUX visual style.
+- `0c942d8` - Added the first handoff docs and dashboard route structure.
 
 ## Stack
 

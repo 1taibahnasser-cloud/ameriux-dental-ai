@@ -37,6 +37,12 @@ GitHub was checked on 2026-05-21. The latest dashboard redesign is committed and
 Current latest commit:
 
 ```bash
+7d86150 Update dashboard handoff docs
+```
+
+Important implementation commit:
+
+```bash
 0462496 Redesign AmeriUX dental AI dashboard
 ```
 
