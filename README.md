@@ -25,6 +25,12 @@ http://localhost:3000
 - `/dashboard/services`: AmeriUX service modules.
 - `/dashboard/appointments`: Appointment requests and schedule route.
 - `/dashboard/inbox`: Leads and message inbox route.
+- `/dashboard/web-design`: Website conversion work.
+- `/dashboard/marketing`: Digital marketing module.
+- `/dashboard/branding`: Brand campaigns module.
+- `/dashboard/integrations`: AI integrations module.
+- `/dashboard/ux`: UX strategy module.
+- `/dashboard/social`: Social media module.
 
 ## Project Notes
 
@@ -45,4 +51,3 @@ Read these before continuing work:
 ## Safety
 
 This is a prototype with demo data. Do not add real patient data or private health information.
-
