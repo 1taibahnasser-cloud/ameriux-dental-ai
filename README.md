@@ -4,6 +4,8 @@ Next.js prototype for an AmeriUX-branded dental clinic AI dashboard.
 
 The dashboard is designed as the logged-in client portal for dental offices to review AI receptionist activity, appointment requests, patient leads, AmeriUX service operations, analytics, settings, and growth opportunities.
 
+Current product shape: a compact SaaS client portal with a short sidebar, useful topbar, focused pages, and Services filters for AmeriUX workstreams.
+
 ## Local Setup
 
 ```bash

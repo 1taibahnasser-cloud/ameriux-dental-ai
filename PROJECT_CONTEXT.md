@@ -1,6 +1,6 @@
 # AmeriUX Dental AI Project Context
 
-Last updated: 2026-05-21
+Last updated: 2026-05-22
 
 ## Project
 
@@ -30,13 +30,14 @@ Branch:
 main
 ```
 
-As of this note, the latest committed/pushed handoff docs point to commit `c5a1665` (`Refresh handoff commit references`). Run `git log --oneline --decorate -5` for the current head after new work.
+As of this note, `main` and `origin/main` both point to commit `54360b5` (`Refine dashboard into SaaS client portal`). Run `git log --oneline --decorate -5` for the current head after new work.
 
 Recent important commits:
 
+- `54360b5` - Refined the dashboard into a cleaner SaaS client portal with a short sidebar, service filters, Leads, Analytics, and Settings.
+- `c5a1665` - Refreshed handoff commit references.
 - `7d86150` - Updated Markdown handoff/context docs.
 - `0462496` - Redesigned the AmeriUX dental AI dashboard with the professional shared shell, full sidebar routing, and dark AmeriUX visual style.
-- `0c942d8` - Added the first handoff docs and dashboard route structure.
 
 ## Stack
 
@@ -72,7 +73,7 @@ The app should feel like a professional SaaS dashboard for dental offices, not a
 - Large spacing
 - Professional agency-built dashboard feel
 
-The dashboard currently uses a shared shell with a sidebar, mobile nav, topbar, and reusable section components.
+The dashboard currently uses a shared shell with a fixed scroll-safe sidebar, mobile nav, useful topbar, and reusable section components.
 
 Main sidebar modules:
 
@@ -104,5 +105,6 @@ The prototype currently uses demo clinic data, especially `Bright Smile Dental`.
 - `components/dashboard/dashboard-sections.tsx` owns reusable page sections and app-style views for Overview, AI Receptionist, Appointments, Leads, Services, Analytics, and Settings.
 - `components/dashboard/dashboard-data.ts` owns demo data, route metadata, services, metrics, leads, and module copy.
 - Legacy service URLs such as `/dashboard/web-design`, `/dashboard/marketing`, `/dashboard/branding`, `/dashboard/integrations`, `/dashboard/ux`, and `/dashboard/social` redirect to `/dashboard/services`.
+- `app/dashboard/leads/page.tsx`, `app/dashboard/analytics/page.tsx`, and `app/dashboard/settings/page.tsx` are active main routes in the current sidebar.
 
 All current dashboard pages are static prototype pages using demo data. No real patient data should be added.
