@@ -1,349 +1,347 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import {
-  appointmentRequests,
-  conversations,
-  focusModules,
+  activity,
+  analytics,
+  appointments,
+  callLogs,
+  kpis,
   leads,
-  liveActivity,
-  metrics,
-  services,
+  serviceCards,
+  serviceFilters,
 } from "./dashboard-data";
 
-function PageHero({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
+function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className="overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(47,107,255,0.34),rgba(13,20,38,0.96)_46%,rgba(155,44,255,0.26))] p-6 shadow-2xl shadow-black/30 sm:p-8 xl:p-10">
-      <div className="max-w-5xl">
-        <p className="text-xs font-black uppercase tracking-[0.32em] text-[#9fc8ff]">
-          {eyebrow}
-        </p>
-        <h2 className="mt-4 text-4xl font-black leading-[1.04] tracking-tight sm:text-5xl xl:text-6xl">
-          {title}
-        </h2>
-        <p className="mt-5 max-w-3xl text-base leading-8 text-white/68 sm:text-lg">
-          {description}
-        </p>
+    <div className={["rounded-2xl border border-white/10 bg-white/[0.045] shadow-xl shadow-black/10", className].join(" ")}>
+      {children}
+    </div>
+  );
+}
+
+function PageIntro({ title, text, action }: { title: string; text: string; action?: string }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[linear-gradient(135deg,rgba(47,107,255,0.16),rgba(255,255,255,0.045),rgba(155,44,255,0.12))] p-5 shadow-xl shadow-black/10 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h2 className="text-2xl font-black tracking-tight">{title}</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-white/56">{text}</p>
       </div>
+      {action ? (
+        <button className="w-fit rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#0b1120] transition hover:bg-[#dce8ff]">
+          {action}
+        </button>
+      ) : null}
     </section>
   );
 }
 
-function GlassCard({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+function Status({ value }: { value: string }) {
+  const urgent = value.toLowerCase().includes("urgent") || value.toLowerCase().includes("hot");
+  const done = value.toLowerCase().includes("confirmed") || value.toLowerCase().includes("booked") || value.toLowerCase().includes("live");
   return (
-    <div
+    <span
       className={[
-        "rounded-[1.75rem] border border-white/10 bg-white/[0.055] p-5 shadow-xl shadow-black/20 backdrop-blur",
-        className,
+        "inline-flex rounded-full border px-2.5 py-1 text-xs font-bold",
+        urgent
+          ? "border-rose-300/25 bg-rose-400/12 text-rose-200"
+          : done
+            ? "border-emerald-300/25 bg-emerald-400/12 text-emerald-200"
+            : "border-[#8fbaff]/25 bg-[#2f6bff]/12 text-[#b8d5ff]",
       ].join(" ")}
     >
-      {children}
-    </div>
-  );
-}
-
-function StatusPill({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="rounded-full border border-white/10 bg-white/[0.07] px-3 py-1 text-xs font-black text-[#aecdff]">
-      {children}
+      {value}
     </span>
   );
 }
 
-function SectionHeader({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description?: string;
-}) {
+function Progress({ value }: { value: number }) {
   return (
-    <div>
-      <p className="text-xs font-black uppercase tracking-[0.24em] text-[#8fbaff]">
-        {eyebrow}
-      </p>
-      <h3 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-        {title}
-      </h3>
-      {description ? (
-        <p className="mt-3 max-w-3xl leading-7 text-white/58">{description}</p>
-      ) : null}
+    <div className="h-2 rounded-full bg-white/10">
+      <div
+        className="h-full rounded-full bg-gradient-to-r from-[#2f6bff] to-[#9b2cff]"
+        style={{ width: `${value}%` }}
+      />
     </div>
-  );
-}
-
-function MetricCard({
-  label,
-  value,
-  change,
-}: {
-  label: string;
-  value: string;
-  change: string;
-}) {
-  return (
-    <GlassCard className="relative overflow-hidden">
-      <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-[#2f6bff]/18 blur-2xl" />
-      <p className="relative text-sm text-white/52">{label}</p>
-      <div className="relative mt-5 flex items-end justify-between gap-3">
-        <p className="text-4xl font-black tracking-tight">{value}</p>
-        <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-black text-emerald-300">
-          {change}
-        </span>
-      </div>
-    </GlassCard>
   );
 }
 
 export function OverviewSection() {
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="Logged-in dental AI dashboard"
-        title="A real AmeriUX command center for patient growth, booking, and clinic automation."
-        description="Bright Smile Dental lands directly here after signing in from AmeriUX. The clinic can see live AI work, appointment requests, patient leads, calls, follow-ups, and revenue opportunities in one polished workspace."
+    <div className="space-y-5">
+      <PageIntro
+        title="Clinic operations at a glance"
+        text="Monitor AI receptionist performance, appointment movement, lead quality, and AmeriUX growth work without leaving the client portal."
+        action="Create AI task"
       />
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        {metrics.map((metric) => (
-          <MetricCard key={metric.label} {...metric} />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((kpi) => (
+          <Card key={kpi.label} className="p-5 transition hover:-translate-y-0.5 hover:bg-white/[0.065]">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-sm text-white/50">{kpi.label}</p>
+              <Status value={kpi.change} />
+            </div>
+            <p className="mt-4 text-3xl font-black">{kpi.value}</p>
+            <p className="mt-1 text-xs text-white/38">{kpi.detail}</p>
+          </Card>
         ))}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader
-            eyebrow="Today's AI plan"
-            title="Focus on missed calls, high-value leads, and appointment approvals."
-            description="AmeriUX AI prioritizes actions that save staff time and convert more website visitors into scheduled patients."
-          />
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {[
-              ["Recover missed calls", "Text every after-hours caller within 60 seconds."],
-              ["Confirm requests", "Move cleaning and Invisalign requests into staff approval."],
-              ["Push hot leads", "Prioritize cosmetic and emergency dentistry inquiries."],
-            ].map(([title, text]) => (
-              <div key={title} className="rounded-3xl border border-white/10 bg-black/20 p-5">
-                <p className="font-black">{title}</p>
-                <p className="mt-3 text-sm leading-6 text-white/54">{text}</p>
-              </div>
-            ))}
+      <section className="grid gap-5 xl:grid-cols-[1fr_0.9fr_0.8fr]">
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-black">Recent activity</h3>
+            <button className="text-sm font-bold text-[#8fbaff]">View all</button>
           </div>
-        </GlassCard>
-
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader eyebrow="Quick actions" title="Clinic controls" />
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[
-              "Approve appointment",
-              "Reply to lead",
-              "Generate campaign",
-              "Review missed calls",
-              "Create social post",
-              "Export weekly report",
-            ].map((item) => (
-              <button
-                key={item}
-                className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-4 text-left text-sm font-black text-white shadow-lg shadow-black/10 transition hover:border-[#8fbaff]/40 hover:bg-white/[0.1]"
-              >
-                {item}
+          <div className="mt-4 space-y-3">
+            {activity.map((item) => (
+              <button key={item.title} className="w-full rounded-xl border border-white/10 bg-black/15 p-3 text-left transition hover:border-[#8fbaff]/35 hover:bg-white/[0.055]">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">{item.title}</p>
+                    <p className="mt-1 text-xs leading-5 text-white/50">{item.text}</p>
+                  </div>
+                  <span className="text-xs text-white/35">{item.time}</span>
+                </div>
               </button>
             ))}
           </div>
-        </GlassCard>
-      </section>
+        </Card>
 
-      <section className="grid gap-6 xl:grid-cols-[0.88fr_1.12fr]">
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader
-            eyebrow="Live AI activity"
-            title="What AmeriUX AI is doing right now"
-          />
-          <div className="mt-6 space-y-3">
-            {liveActivity.map((activity) => (
-              <div key={activity.title} className="rounded-3xl border border-white/10 bg-[#090f1d]/75 p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-black">{activity.title}</p>
-                    <p className="mt-2 text-sm leading-6 text-white/56">{activity.text}</p>
-                  </div>
-                  <StatusPill>{activity.tag}</StatusPill>
-                </div>
-                <p className="mt-3 text-xs font-bold text-white/34">{activity.time}</p>
-              </div>
-            ))}
-          </div>
-        </GlassCard>
-
-        <GlassCard className="overflow-hidden p-0">
-          <div className="border-b border-white/10 p-6 sm:p-7">
-            <SectionHeader
-              eyebrow="Recent appointment requests"
-              title="Requests ready for staff review"
-              description="The dashboard keeps patient intent visible with source, service, time, and status."
-            />
-          </div>
-          <div className="divide-y divide-white/10">
-            {appointmentRequests.map((appointment) => (
-              <div key={`${appointment.patient}-${appointment.time}`} className="grid gap-4 p-5 md:grid-cols-[1fr_1fr_1fr_auto] md:items-center">
+        <Card className="p-5">
+          <h3 className="text-lg font-black">Upcoming appointments</h3>
+          <div className="mt-4 space-y-3">
+            {appointments.slice(0, 4).map((appt) => (
+              <div key={`${appt.patient}-${appt.time}`} className="flex items-center justify-between gap-3 rounded-xl bg-black/15 p-3">
                 <div>
-                  <p className="font-black">{appointment.patient}</p>
-                  <p className="mt-1 text-sm text-white/45">{appointment.source}</p>
+                  <p className="text-sm font-bold">{appt.patient}</p>
+                  <p className="mt-1 text-xs text-white/45">{appt.service} · {appt.date}, {appt.time}</p>
                 </div>
-                <p className="text-sm font-bold text-white/72">{appointment.service}</p>
-                <p className="text-sm text-white/56">{appointment.time}</p>
-                <StatusPill>{appointment.status}</StatusPill>
+                <Status value={appt.status} />
               </div>
             ))}
           </div>
-        </GlassCard>
+        </Card>
+
+        <Card className="p-5">
+          <h3 className="text-lg font-black">AI recommendations</h3>
+          <div className="mt-4 space-y-3">
+            {[
+              "Call urgent emergency lead before noon.",
+              "Approve whitening campaign before Friday.",
+              "Add insurance FAQ to website booking flow.",
+            ].map((rec) => (
+              <button key={rec} className="w-full rounded-xl border border-[#2f6bff]/20 bg-[#2f6bff]/10 p-3 text-left text-sm leading-5 text-white/70 transition hover:bg-[#2f6bff]/16">
+                {rec}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button className="rounded-xl border border-white/10 px-3 py-2 text-sm font-bold hover:bg-white/[0.06]">New note</button>
+            <button className="rounded-xl bg-white px-3 py-2 text-sm font-black text-[#0b1120]">Plan</button>
+          </div>
+        </Card>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-2">
-        {leads.slice(0, 2).map((lead) => (
-          <GlassCard key={lead.name} className="p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#8fbaff]">
-                  New lead message
-                </p>
-                <h3 className="mt-2 text-2xl font-black">{lead.name}</h3>
-                <p className="mt-3 leading-7 text-white/58">{lead.message}</p>
-              </div>
-              <StatusPill>{lead.status}</StatusPill>
-            </div>
-            <div className="mt-5 rounded-3xl border border-[#2f6bff]/20 bg-[#2f6bff]/10 p-4">
-              <p className="text-sm font-black text-[#aecdff]">AI suggested reply</p>
-              <p className="mt-2 text-sm leading-6 text-white/70">{lead.reply}</p>
-            </div>
-          </GlassCard>
-        ))}
-      </section>
+      <Card className="p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg font-black">Quick actions</h3>
+            <p className="mt-1 text-sm text-white/45">Common staff actions for today.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {["Review call", "Book appointment", "Send follow-up", "Approve service task"].map((action) => (
+              <button key={action} className="rounded-xl border border-white/10 px-3 py-2 text-sm font-bold text-white/72 transition hover:border-[#8fbaff]/35 hover:bg-white/[0.06]">
+                {action}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }
 
 export function AIReceptionistSection() {
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="AI receptionist"
-        title="A front desk assistant for calls, texts, booking requests, and patient questions."
-        description="The AI receptionist helps the dental office capture missed calls, answer insurance questions, collect appointment details, and organize every conversation for staff review."
+    <div className="space-y-5">
+      <PageIntro
+        title="AI receptionist workspace"
+        text="Review calls, missed-call recovery, chat messages, appointment requests, and follow-up status from one operational queue."
+        action="Tune AI replies"
       />
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          ["Patient calls", "128", "Handled this month"],
-          ["Texts answered", "342", "With safe replies"],
-          ["Booking requests", "34", "Ready for review"],
-          ["Missed calls recovered", "42", "Texted automatically"],
-        ].map(([label, value, detail]) => (
-          <GlassCard key={label}>
-            <p className="text-sm text-white/52">{label}</p>
-            <p className="mt-4 text-4xl font-black">{value}</p>
-            <p className="mt-2 text-sm text-[#8fbaff]">{detail}</p>
-          </GlassCard>
+          ["Calls handled", "128"],
+          ["Missed calls", "42"],
+          ["Chats answered", "96"],
+          ["Follow-ups due", "18"],
+        ].map(([label, value]) => (
+          <Card key={label} className="p-5">
+            <p className="text-sm text-white/48">{label}</p>
+            <p className="mt-3 text-3xl font-black">{value}</p>
+          </Card>
         ))}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader
-            eyebrow="Conversation history"
-            title="Calls, texts, questions, and AI replies"
-          />
-          <div className="mt-6 space-y-4">
-            {conversations.map((conversation) => (
-              <div key={conversation.patient} className="rounded-3xl border border-white/10 bg-black/20 p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-[#8fbaff]">
-                      {conversation.channel}
-                    </p>
-                    <h3 className="mt-2 text-xl font-black">{conversation.patient}</h3>
-                  </div>
-                  <StatusPill>{conversation.status}</StatusPill>
+      <section className="grid gap-5 xl:grid-cols-[1fr_0.85fr]">
+        <Card className="overflow-hidden">
+          <div className="border-b border-white/10 p-5">
+            <h3 className="text-lg font-black">Call and message log</h3>
+          </div>
+          <div className="divide-y divide-white/10">
+            {callLogs.map((log) => (
+              <div key={`${log.patient}-${log.time}`} className="grid gap-3 p-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-center">
+                <div>
+                  <p className="font-bold">{log.patient}</p>
+                  <p className="mt-1 text-xs text-white/40">{log.time}</p>
                 </div>
-                <p className="mt-4 text-sm leading-6 text-white/58">{conversation.request}</p>
-                <div className="mt-4 rounded-2xl border border-[#9b2cff]/20 bg-[#9b2cff]/10 p-4">
-                  <p className="text-sm font-black text-[#d9c4ff]">AI reply</p>
-                  <p className="mt-2 text-sm leading-6 text-white/70">{conversation.aiReply}</p>
+                <p className="text-sm text-white/62">{log.type}</p>
+                <p className="text-sm text-white/62">{log.topic}</p>
+                <div className="flex items-center gap-2">
+                  <Status value={log.status} />
+                  <button className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-bold hover:bg-white/[0.06]">Review</button>
                 </div>
               </div>
             ))}
           </div>
-        </GlassCard>
+        </Card>
 
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader
-            eyebrow="AI coverage"
-            title="What the receptionist handles"
-            description="This page should feel like a real clinic operations surface, not a single static text block."
-          />
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {[
-              "Patient calls",
-              "SMS conversations",
-              "Appointment booking requests",
-              "Insurance questions",
-              "Missed call recovery",
-              "Urgent issue flags",
-              "Follow-up reminders",
-              "Staff review queue",
-            ].map((item) => (
-              <div key={item} className="rounded-3xl border border-white/10 bg-[#090f1d]/75 p-5">
-                <p className="font-black">{item}</p>
-                <p className="mt-2 text-sm leading-6 text-white/50">
-                  Organized for the clinic team with clear status and next action.
-                </p>
-              </div>
+        <Card className="p-5">
+          <h3 className="text-lg font-black">Conversation preview</h3>
+          <div className="mt-4 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div className="max-w-[86%] rounded-2xl bg-white/[0.08] p-3 text-sm text-white/70">
+              Do you have emergency appointments today?
+            </div>
+            <div className="ml-auto max-w-[88%] rounded-2xl bg-[#2f6bff]/20 p-3 text-sm leading-6 text-white">
+              Yes. I can help request the earliest time. What is your pain level and best callback number?
+            </div>
+            <div className="max-w-[86%] rounded-2xl bg-white/[0.08] p-3 text-sm text-white/70">
+              Pain is 8/10. Please call me.
+            </div>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            {["Review call", "Send follow-up", "Book appointment"].map((label) => (
+              <button key={label} className="rounded-xl border border-white/10 px-3 py-2 text-sm font-bold transition hover:bg-white/[0.06]">
+                {label}
+              </button>
             ))}
           </div>
-        </GlassCard>
+        </Card>
       </section>
     </div>
   );
 }
 
 export function ServicesSection() {
+  const [filter, setFilter] = useState<(typeof serviceFilters)[number]>("All");
+  const filtered = useMemo(
+    () => serviceCards.filter((service) => filter === "All" || service.category === filter),
+    [filter],
+  );
+
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="AmeriUX services"
-        title="Every AmeriUX service connected to dental growth and patient operations."
-        description="The clinic can see what AmeriUX is doing across web design, digital marketing, AI receptionist, SEO, social media, brand campaigns, and UX strategy."
+    <div className="space-y-5">
+      <PageIntro
+        title="Agency operations dashboard"
+        text="Track active AmeriUX services, deliverables, reviews, and the next growth move without cluttering the main sidebar."
+        action="Create service task"
       />
 
-      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {services.map((service) => (
-          <GlassCard key={service.name} className="group min-h-[260px] p-6 transition hover:-translate-y-1 hover:border-[#8fbaff]/35 hover:bg-white/[0.075]">
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="text-2xl font-black">{service.name}</h3>
-              <StatusPill>{service.status}</StatusPill>
-            </div>
-            <p className="mt-5 leading-7 text-white/58">{service.desc}</p>
-            <div className="mt-6 rounded-3xl border border-[#2f6bff]/20 bg-[#2f6bff]/10 p-4">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#8fbaff]">
-                Outcome
-              </p>
-              <p className="mt-2 font-black">{service.result}</p>
-            </div>
-          </GlassCard>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ["Active projects", "7"],
+          ["Pending reviews", "4"],
+          ["Completed tasks", "38"],
+          ["Next deadline", "Friday"],
+        ].map(([label, value]) => (
+          <Card key={label} className="p-5">
+            <p className="text-sm text-white/48">{label}</p>
+            <p className="mt-3 text-2xl font-black">{value}</p>
+          </Card>
         ))}
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-[1fr_340px]">
+        <div className="space-y-4">
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {serviceFilters.map((chip) => (
+              <button
+                key={chip}
+                onClick={() => setFilter(chip)}
+                className={[
+                  "rounded-full border px-4 py-2 text-sm font-bold transition",
+                  filter === chip
+                    ? "border-white/20 bg-white text-[#0b1120]"
+                    : "border-white/10 bg-white/[0.045] text-white/62 hover:bg-white/[0.08]",
+                ].join(" ")}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            {filtered.map((service) => (
+              <button
+                key={service.name}
+                className="group flex min-h-[250px] flex-col rounded-2xl border border-white/10 bg-white/[0.045] p-5 text-left shadow-xl shadow-black/10 transition hover:-translate-y-1 hover:border-[#8fbaff]/35 hover:bg-white/[0.07]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8fbaff]">{service.category}</p>
+                    <h3 className="mt-2 text-xl font-black">{service.name}</h3>
+                  </div>
+                  <Status value={service.status} />
+                </div>
+                <p className="mt-3 text-sm leading-6 text-white/56">{service.description}</p>
+                <div className="mt-4">
+                  <div className="mb-2 flex justify-between text-xs text-white/42">
+                    <span>Progress</span>
+                    <span>{service.progress}%</span>
+                  </div>
+                  <Progress value={service.progress} />
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {service.deliverables.map((item) => (
+                    <span key={item} className="rounded-full bg-black/25 px-2.5 py-1 text-xs text-white/58">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-auto pt-5">
+                  <span className="inline-flex rounded-xl bg-white px-3 py-2 text-sm font-black text-[#0b1120] transition group-hover:bg-[#dce8ff]">
+                    {service.action}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <Card className="sticky top-28 h-fit p-5">
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#8fbaff]">Client Growth Plan</p>
+          <h3 className="mt-3 text-xl font-black">Increase booked Invisalign consults</h3>
+          <div className="mt-5 space-y-4">
+            <div>
+              <p className="text-xs text-white/38">Current priority</p>
+              <p className="mt-1 text-sm font-bold text-white/78">Improve lead follow-up speed</p>
+            </div>
+            <div>
+              <p className="text-xs text-white/38">Next recommended action</p>
+              <p className="mt-1 text-sm leading-6 text-white/68">Approve campaign copy and connect the Invisalign form to the AI receptionist queue.</p>
+            </div>
+            <div className="rounded-2xl border border-[#9b2cff]/20 bg-[#9b2cff]/10 p-4">
+              <p className="text-xs font-black text-[#d8c3ff]">AI suggestion</p>
+              <p className="mt-2 text-sm leading-6 text-white/70">Prioritize paid search and add payment option language near the booking CTA.</p>
+            </div>
+          </div>
+          <button className="mt-5 w-full rounded-xl bg-white px-4 py-3 text-sm font-black text-[#0b1120] transition hover:bg-[#dce8ff]">
+            Generate updated plan
+          </button>
+        </Card>
       </section>
     </div>
   );
@@ -351,133 +349,153 @@ export function ServicesSection() {
 
 export function AppointmentsSection() {
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="Appointments"
-        title="A polished booking queue for confirmed, pending, and high-priority patient requests."
-        description="Staff can quickly see who requested an appointment, which service they need, when they want to come in, and what action is required."
+    <div className="space-y-5">
+      <PageIntro
+        title="Appointment manager"
+        text="Confirm, prioritize, and follow up on appointment requests from the AI receptionist, website, ads, and social channels."
+        action="New appointment"
       />
 
-      <GlassCard className="overflow-hidden p-0">
-        <div className="grid gap-3 border-b border-white/10 bg-white/[0.035] px-5 py-4 text-xs font-black uppercase tracking-[0.18em] text-white/42 md:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+      <Card className="overflow-hidden">
+        <div className="grid gap-3 border-b border-white/10 bg-white/[0.035] px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-white/36 md:grid-cols-[1.1fr_1fr_1fr_0.8fr_auto]">
           <p>Patient</p>
           <p>Service</p>
-          <p>Requested time</p>
-          <p>Source</p>
+          <p>Date / Time</p>
           <p>Status</p>
+          <p>Actions</p>
         </div>
         <div className="divide-y divide-white/10">
-          {appointmentRequests.map((appointment) => (
-            <div key={`${appointment.patient}-${appointment.time}`} className="grid gap-3 px-5 py-5 md:grid-cols-[1fr_1fr_1fr_1fr_auto] md:items-center">
-              <p className="font-black">{appointment.patient}</p>
-              <p className="text-white/70">{appointment.service}</p>
-              <p className="text-white/58">{appointment.time}</p>
-              <p className="text-white/46">{appointment.source}</p>
-              <button className="rounded-full border border-[#8fbaff]/25 bg-[#2f6bff]/15 px-4 py-2 text-xs font-black text-[#b9d5ff]">
-                {appointment.status}
-              </button>
+          {appointments.map((appt) => (
+            <div key={`${appt.patient}-${appt.time}`} className="grid gap-3 px-4 py-4 md:grid-cols-[1.1fr_1fr_1fr_0.8fr_auto] md:items-center">
+              <div>
+                <p className="font-bold">{appt.patient}</p>
+                <p className="mt-1 text-xs text-white/38">{appt.source}</p>
+              </div>
+              <p className="text-sm text-white/68">{appt.service}</p>
+              <p className="text-sm text-white/58">{appt.date}, {appt.time}</p>
+              <Status value={appt.status} />
+              <div className="flex gap-2">
+                <button className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-bold hover:bg-white/[0.06]">Confirm</button>
+                <button className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-bold hover:bg-white/[0.06]">Message</button>
+              </div>
             </div>
           ))}
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }
 
-export function InboxSection() {
+export function LeadsSection() {
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow="Inbox and leads"
-        title="New patient messages, service interest, AI replies, and lead status in one place."
-        description="The inbox captures website visitors, missed calls, campaign responses, and AI conversations so the clinic can follow up before leads go cold."
+    <div className="space-y-5">
+      <PageIntro
+        title="CRM inbox"
+        text="Prioritize new patient opportunities by source, service interest, urgency, and next step."
+        action="Add lead"
       />
 
-      <section className="grid gap-5 xl:grid-cols-2">
+      <section className="grid gap-4 xl:grid-cols-2">
         {leads.map((lead) => (
-          <GlassCard key={lead.name} className="p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <Card key={lead.name} className="p-5 transition hover:-translate-y-0.5 hover:border-[#8fbaff]/35 hover:bg-white/[0.06]">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-black text-[#8fbaff]">{lead.interest}</p>
-                <h3 className="mt-2 text-2xl font-black">{lead.name}</h3>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8fbaff]">{lead.source}</p>
+                <h3 className="mt-2 text-xl font-black">{lead.name}</h3>
               </div>
-              <StatusPill>{lead.status}</StatusPill>
+              <Status value={lead.status} />
             </div>
-            <p className="mt-5 leading-7 text-white/58">{lead.message}</p>
-            <div className="mt-5 rounded-3xl border border-white/10 bg-black/20 p-4">
-              <p className="text-sm font-black text-[#d9c4ff]">AI suggested reply</p>
-              <p className="mt-2 text-sm leading-6 text-white/70">{lead.reply}</p>
+            <p className="mt-3 text-sm leading-6 text-white/58">{lead.message}</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div>
+                <p className="text-xs text-white/36">Interest</p>
+                <p className="mt-1 text-sm font-bold">{lead.interest}</p>
+              </div>
+              <div>
+                <p className="text-xs text-white/36">Urgency</p>
+                <p className="mt-1 text-sm font-bold">{lead.urgency}</p>
+              </div>
+              <div>
+                <p className="text-xs text-white/36">Next step</p>
+                <p className="mt-1 text-sm font-bold">{lead.nextStep}</p>
+              </div>
             </div>
-            <p className="mt-4 text-sm font-black text-emerald-300">{lead.value}</p>
-          </GlassCard>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button className="rounded-xl bg-white px-3 py-2 text-sm font-black text-[#0b1120]">Reply</button>
+              <button className="rounded-xl border border-white/10 px-3 py-2 text-sm font-bold hover:bg-white/[0.06]">Book</button>
+              <button className="rounded-xl border border-white/10 px-3 py-2 text-sm font-bold hover:bg-white/[0.06]">Assign</button>
+            </div>
+          </Card>
         ))}
       </section>
     </div>
   );
 }
 
-export function FocusSection({ module }: { module: keyof typeof focusModules }) {
-  const data = focusModules[module];
-
+export function AnalyticsSection() {
   return (
-    <div className="space-y-6">
-      <PageHero
-        eyebrow={data.eyebrow}
-        title={data.title}
-        description={data.description}
+    <div className="space-y-5">
+      <PageIntro
+        title="Growth analytics"
+        text="Track the signals that matter: lead quality, response speed, booked revenue, and missed-call recovery."
+        action="Export report"
       />
-
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {data.stats.map(([label, value]) => (
-          <GlassCard key={label}>
-            <p className="text-sm text-white/52">{label}</p>
-            <p className="mt-4 text-4xl font-black">{value}</p>
-          </GlassCard>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {analytics.map((item) => (
+          <Card key={item.label} className="p-5">
+            <p className="text-sm text-white/48">{item.label}</p>
+            <p className="mt-3 text-3xl font-black">{item.value}</p>
+            <p className="mt-2 text-xs text-[#8fbaff]">{item.note}</p>
+          </Card>
         ))}
       </section>
-
-      <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader
-            eyebrow="AI work queue"
-            title="Current priorities"
-            description="Each item shows concrete AmeriUX work happening for the clinic."
-          />
-          <div className="mt-6 space-y-3">
-            {data.tasks.map((task) => (
-              <div key={task} className="rounded-3xl border border-white/10 bg-black/20 p-5">
-                <p className="font-black">{task}</p>
-                <p className="mt-2 text-sm leading-6 text-white/50">
-                  Status: Ready for clinic or AmeriUX review.
-                </p>
+      <Card className="p-5">
+        <h3 className="text-lg font-black">Channel performance</h3>
+        <div className="mt-5 space-y-4">
+          {[
+            ["Website chat", 82],
+            ["Google ads", 68],
+            ["Instagram", 44],
+            ["Missed call recovery", 74],
+          ].map(([label, value]) => (
+            <div key={label as string}>
+              <div className="mb-2 flex justify-between text-sm">
+                <span className="font-bold">{label}</span>
+                <span className="text-white/45">{value}%</span>
               </div>
-            ))}
-          </div>
-        </GlassCard>
+              <Progress value={value as number} />
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
 
-        <GlassCard className="p-6 sm:p-7">
-          <SectionHeader
-            eyebrow="Performance view"
-            title="How this section supports the dental office"
-          />
-          <div className="mt-6 rounded-[1.5rem] border border-[#2f6bff]/20 bg-[linear-gradient(135deg,rgba(47,107,255,0.18),rgba(155,44,255,0.14))] p-6">
-            <p className="text-5xl font-black">AI</p>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-white/70">
-              AmeriUX keeps strategy, creative direction, patient communication, and conversion work tied to measurable clinic growth. This page is intentionally designed like a real product module, not a placeholder.
-            </p>
-          </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {["Patient trust", "Booking clarity", "Staff efficiency", "Growth tracking"].map((item) => (
-              <div key={item} className="rounded-3xl border border-white/10 bg-[#090f1d]/75 p-5">
-                <p className="font-black">{item}</p>
-                <p className="mt-2 text-sm leading-6 text-white/50">
-                  Designed for a professional clinic dashboard experience.
-                </p>
-              </div>
-            ))}
-          </div>
-        </GlassCard>
+export function SettingsSection() {
+  return (
+    <div className="space-y-5">
+      <PageIntro
+        title="Clinic settings"
+        text="Manage clinic profile, AI behavior, notification preferences, integrations, and service priorities."
+        action="Save changes"
+      />
+      <section className="grid gap-5 xl:grid-cols-2">
+        {[
+          ["Clinic profile", "Bright Smile Dental", "Update office hours, address, and booking preferences."],
+          ["AI behavior", "Professional and friendly", "Adjust tone, escalation rules, and approved answers."],
+          ["Notifications", "Staff review queue", "Choose which calls, leads, and appointments alert the team."],
+          ["Integrations", "Website chat active", "Connect calendar, CRM, forms, and future SMS tools."],
+        ].map(([title, value, text]) => (
+          <Card key={title} className="p-5">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#8fbaff]">{title}</p>
+            <h3 className="mt-2 text-xl font-black">{value}</h3>
+            <p className="mt-3 text-sm leading-6 text-white/54">{text}</p>
+            <button className="mt-4 rounded-xl border border-white/10 px-3 py-2 text-sm font-bold hover:bg-white/[0.06]">Configure</button>
+          </Card>
+        ))}
       </section>
     </div>
   );
 }
+

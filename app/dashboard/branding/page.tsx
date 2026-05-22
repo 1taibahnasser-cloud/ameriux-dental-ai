@@ -1,5 +1,5 @@
-import { FocusSection } from "@/components/dashboard/dashboard-sections";
+import { redirect } from "next/navigation";
 
 export default function BrandingPage() {
-  return <FocusSection module="branding" />;
+  redirect("/dashboard/services");
 }

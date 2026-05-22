@@ -1,5 +1,5 @@
-import { FocusSection } from "@/components/dashboard/dashboard-sections";
+import { redirect } from "next/navigation";
 
 export default function UXStrategyPage() {
-  return <FocusSection module="ux" />;
+  redirect("/dashboard/services");
 }

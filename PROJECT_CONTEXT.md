@@ -30,7 +30,7 @@ Branch:
 main
 ```
 
-As of this note, `main` and `origin/main` both point to commit `7d86150` (`Update dashboard handoff docs`).
+As of this note, the latest committed/pushed handoff docs point to commit `c5a1665` (`Refresh handoff commit references`). Run `git log --oneline --decorate -5` for the current head after new work.
 
 Recent important commits:
 
@@ -74,19 +74,25 @@ The app should feel like a professional SaaS dashboard for dental offices, not a
 
 The dashboard currently uses a shared shell with a sidebar, mobile nav, topbar, and reusable section components.
 
-Active modules:
+Main sidebar modules:
 
 - Overview / Command Center
 - AI Receptionist
-- Services
 - Appointments
-- Inbox / Leads
-- Web Design
-- Digital Marketing
-- Brand Campaigns
-- AI Integrations
-- UX Strategy
-- Social Media
+- Leads
+- Services
+- Analytics
+- Settings
+
+The Services page contains internal filter chips for:
+
+- All
+- Web
+- Marketing
+- AI
+- Brand
+- Social
+- UX
 
 The prototype currently uses demo clinic data, especially `Bright Smile Dental`.
 
@@ -95,7 +101,8 @@ The prototype currently uses demo clinic data, especially `Bright Smile Dental`.
 - `app/page.tsx` renders the logged-in overview dashboard directly.
 - `app/dashboard/layout.tsx` wraps dashboard routes in the shared shell.
 - `components/dashboard/dashboard-shell.tsx` owns the sidebar, topbar, mobile nav, and AmeriUX dark visual frame.
-- `components/dashboard/dashboard-sections.tsx` owns reusable page sections and module views.
+- `components/dashboard/dashboard-sections.tsx` owns reusable page sections and app-style views for Overview, AI Receptionist, Appointments, Leads, Services, Analytics, and Settings.
 - `components/dashboard/dashboard-data.ts` owns demo data, route metadata, services, metrics, leads, and module copy.
+- Legacy service URLs such as `/dashboard/web-design`, `/dashboard/marketing`, `/dashboard/branding`, `/dashboard/integrations`, `/dashboard/ux`, and `/dashboard/social` redirect to `/dashboard/services`.
 
 All current dashboard pages are static prototype pages using demo data. No real patient data should be added.

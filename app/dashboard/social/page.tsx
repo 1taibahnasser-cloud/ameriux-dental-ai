@@ -1,5 +1,5 @@
-import { FocusSection } from "@/components/dashboard/dashboard-sections";
+import { redirect } from "next/navigation";
 
 export default function SocialMediaPage() {
-  return <FocusSection module="social" />;
+  redirect("/dashboard/services");
 }

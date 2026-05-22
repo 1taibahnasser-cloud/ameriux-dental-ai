@@ -1,5 +1,5 @@
-import { FocusSection } from "@/components/dashboard/dashboard-sections";
+import { redirect } from "next/navigation";
 
 export default function IntegrationsPage() {
-  return <FocusSection module="integrations" />;
+  redirect("/dashboard/services");
 }

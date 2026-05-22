@@ -1,5 +1,5 @@
-import { InboxSection } from "@/components/dashboard/dashboard-sections";
+import { LeadsSection } from "@/components/dashboard/dashboard-sections";
 
 export default function InboxPage() {
-  return <InboxSection />;
+  return <LeadsSection />;
 }
